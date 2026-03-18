@@ -1,10 +1,10 @@
 # Binaries
 bookstore-cd
-collector
+/bin/collector
 
 # Build output
 dist/
-bin/
+dump.rdb
 
 # Environment
 .env

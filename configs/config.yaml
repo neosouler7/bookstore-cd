@@ -3,34 +3,43 @@ redis:
   password: ""
   db: 0
 
+telegram:
+  token: "5637679524:AAFylITPk2gCDdRQ2MjS646-I9Q4WLtXRxA"
+  chat_id: [72309198]
+  enabled: true
+
 exchanges:
-  binance:
+  bin:
     enabled: true
-    pairs:
-      - "BTC-USDT"
-      - "ETH-USDT"
+    markets:
+      USDT:
+        BTC:  { buy: 10000,    sell: 10000 }
+        ETH:  { buy: 10000,    sell: 10000 }
 
-  upbit:
+  upb:
     enabled: true
-    pairs:
-      - "BTC-KRW"
-      - "ETH-KRW"
+    markets:
+      KRW:
+        BTC:  { buy: 10000000, sell: 10000000 }
+        ETH:  { buy: 10000000, sell: 10000000 }
 
-  bithumb:
+  bmb:
     enabled: true
-    pairs:
-      - "BTC-KRW"
-      - "ETH-KRW"
+    markets:
+      KRW:
+        BTC:  { buy: 10000000, sell: 10000000 }
+        ETH:  { buy: 10000000, sell: 10000000 }
 
-  bybit:
+  byb:
     enabled: true
-    pairs:
-      - "BTC-USDT"
-      - "ETH-USDT"
+    markets:
+      USDT:
+        BTC:  { buy: 10000,    sell: 10000 }
+        ETH:  { buy: 10000,    sell: 10000 }
 
-  korbit:
+  kbt:
     enabled: true
-    pairs:
-      - "BTC-KRW"
-      - "ETH-KRW"
-    poll_interval: 1s
+    markets:
+      KRW:
+        BTC:  { buy: 10000000, sell: 10000000 }
+        ETH:  { buy: 10000000, sell: 10000000 }

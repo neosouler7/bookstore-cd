@@ -1,0 +1,14 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: always
+    ports:
+      - "6379:6379"
+
+  collector:
+    build: .
+    restart: always
+    depends_on:
+      - redis
+    volumes:
+      - ./configs/config.yaml:/app/configs/config.yaml

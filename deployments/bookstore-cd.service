@@ -1,0 +1,13 @@
+[Unit]
+Description=bookstore-cd orderbook collector
+After=network.target redis.service
+
+[Service]
+ExecStart=/opt/bookstore-cd/bin/collector -config /opt/bookstore-cd/configs/config.yaml
+Restart=always
+RestartSec=5s
+User=bookstore
+WorkingDirectory=/opt/bookstore-cd
+
+[Install]
+WantedBy=multi-user.target

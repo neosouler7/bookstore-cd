@@ -1,11 +1,13 @@
 // Package publisher writes normalized orderbook snapshots to Redis.
-// For each update it atomically:
-//   1. SET  orderbook:{exchange}:{pair}  <json>   (latest snapshot)
-//   2. PUBLISH orderbook:{exchange}:{pair} <json>  (real-time notification)
+// For each update it atomically writes three operations in one pipeline:
+//   1. SET  orderbook-json:{exchange}:{pair}  <json>               (full snapshot, includes source field)
+//   2. SET  orderbook:{exchange}:{pair}       {source}:{ask}:{bid}:{ts} (compact prices)
+//   3. PUBLISH orderbook:{exchange}:{pair}    {source}:{ask}:{bid}:{ts} (real-time notification)
 //
 // Trading consumers can:
-//   - GET the latest snapshot at startup
-//   - SUBSCRIBE to get notified on every update
+//   - GET orderbook-json:... for the full orderbook at startup
+//   - GET orderbook:...      for the latest calculated ask/bid prices (e.g. "W:95234.12:95230.45:1710000000000")
+//   - SUBSCRIBE orderbook:...  to get notified on every update
 package publisher
 
 import (
@@ -13,8 +15,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/redis/go-redis/v9"
 	"github.com/neosouler7/bookstore-cd/internal/domain"
+	"github.com/redis/go-redis/v9"
 )
 
 // Redis wraps a go-redis client and exposes a single Publish method.
@@ -38,20 +40,26 @@ func (r *Redis) Ping(ctx context.Context) error {
 	return r.client.Ping(ctx).Err()
 }
 
-// Publish stores the orderbook snapshot and notifies subscribers.
-// Key / channel format: orderbook:{exchange}:{pair}  (e.g. orderbook:binance:BTC-USDT)
-func (r *Redis) Publish(ctx context.Context, ob domain.Orderbook) error {
+// Publish stores the full orderbook snapshot and the compact price string, then notifies subscribers.
+//
+//	orderbook-json:{exchange}:{pair}  → full JSON payload
+//	orderbook:{exchange}:{pair}       → "{askAvgPrice}:{bidAvgPrice}:{timestamp}"
+//
+// compact must be formatted as "{askAvgPrice}:{bidAvgPrice}:{timestamp}" by the caller.
+func (r *Redis) Publish(ctx context.Context, ob domain.Orderbook, compact string) error {
 	data, err := json.Marshal(ob)
 	if err != nil {
 		return fmt.Errorf("publisher: marshal: %w", err)
 	}
 
-	key := fmt.Sprintf("orderbook:%s:%s", ob.Exchange, ob.Pair)
+	base := fmt.Sprintf("%s:%s", ob.Exchange, ob.Pair)
+	jsonKey := "orderbook-json:" + base
+	compactKey := "orderbook:" + base
 
-	// Pipeline: SET + PUBLISH in a single round-trip
 	pipe := r.client.Pipeline()
-	pipe.Set(ctx, key, data, 0)
-	pipe.Publish(ctx, key, data)
+	pipe.Set(ctx, jsonKey, data, 0)
+	pipe.Set(ctx, compactKey, compact, 0)
+	pipe.Publish(ctx, compactKey, compact)
 	_, err = pipe.Exec(ctx)
 	return err
 }
