@@ -1,0 +1,36 @@
+redis:
+  addr: "localhost:6379"
+  password: ""
+  db: 0
+
+exchanges:
+  binance:
+    enabled: true
+    pairs:
+      - "BTC-USDT"
+      - "ETH-USDT"
+
+  upbit:
+    enabled: true
+    pairs:
+      - "BTC-KRW"
+      - "ETH-KRW"
+
+  bithumb:
+    enabled: true
+    pairs:
+      - "BTC-KRW"
+      - "ETH-KRW"
+
+  bybit:
+    enabled: true
+    pairs:
+      - "BTC-USDT"
+      - "ETH-USDT"
+
+  korbit:
+    enabled: true
+    pairs:
+      - "BTC-KRW"
+      - "ETH-KRW"
+    poll_interval: 1s

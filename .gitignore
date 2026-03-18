@@ -1,0 +1,19 @@
+# Binaries
+bookstore-cd
+collector
+
+# Build output
+dist/
+bin/
+
+# Environment
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
